@@ -1,0 +1,56 @@
+name: Mohit_Calculator_Auto_Build
+on: [push, workflow_dispatch]
+
+jobs:
+  setup_and_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Create Structure and Files
+        run: |
+          # 1. फोल्डर्स का निर्माण
+          mkdir -p app/src/main/java/com/mohit/calculator
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
+
+          # 2. Accessible Layout (डिज़ाइन फाइल)
+          cat <<EOF > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="match_parent"
+              android:orientation="vertical" android:padding="16dp">
+              
+              <TextView android:id="@+id/display_exp" android:layout_width="match_parent" 
+                  android:layout_height="wrap_content" android:hint="गणना यहाँ दिखेगी" 
+                  android:contentDescription="इनपुट की गई संख्याएँ" android:textSize="24sp" />
+                  
+              <TextView android:id="@+id/display_res" android:layout_width="match_parent" 
+                  android:layout_height="wrap_content" android:text="0" 
+                  android:contentDescription="परिणाम डिस्प्ले" android:textSize="48sp" />
+
+              <Button android:id="@+id/btn_1" android:layout_width="match_parent" 
+                  android:layout_height="wrap_content" android:text="1" 
+                  android:contentDescription="नंबर एक बटन" />
+
+              <Button android:id="@+id/btn_plus" android:layout_width="match_parent" 
+                  android:layout_height="wrap_content" android:text="+" 
+                  android:contentDescription="प्लस जोड़ें बटन" />
+          </LinearLayout>
+          EOF
+
+          # 3. Java Logic (गणित की फाइल)
+          cat <<EOF > app/src/main/java/com/mohit/calculator/MainActivity.java
+          package com.mohit.calculator;
+          import android.os.Bundle;
+          import androidx.appcompat.app.AppCompatActivity;
+          public class MainActivity extends AppCompatActivity {
+              @Override protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setContentView(R.layout.activity_main);
+              }
+          }
+          EOF
+
+      - name: Verify Setup
+        run: echo "सीकर कैलकुलेटर प्रोजेक्ट की फाइलें सफलतापूर्वक तैयार हैं!"
