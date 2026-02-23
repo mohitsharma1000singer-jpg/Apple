@@ -1,56 +1,76 @@
-name: Mohit_Calculator_Auto_Build
+name: Mohit_Power_Test_2026
 on: [push, workflow_dispatch]
 
 jobs:
-  setup_and_test:
+  build_test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Create Structure and Files
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build Skeleton
         run: |
-          # 1. फोल्डर्स का निर्माण
-          mkdir -p app/src/main/java/com/mohit/calculator
+          # फोल्डर स्ट्रक्चर
+          mkdir -p app/src/main/java/com/mohit/test
           mkdir -p app/src/main/res/layout
-          mkdir -p app/src/main/res/values
 
-          # 2. Accessible Layout (डिज़ाइन फाइल)
-          cat <<EOF > app/src/main/res/layout/activity_main.xml
+          # 1. Manifest (सबसे सरल वर्जन)
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent" android:layout_height="match_parent"
-              android:orientation="vertical" android:padding="16dp">
-              
-              <TextView android:id="@+id/display_exp" android:layout_width="match_parent" 
-                  android:layout_height="wrap_content" android:hint="गणना यहाँ दिखेगी" 
-                  android:contentDescription="इनपुट की गई संख्याएँ" android:textSize="24sp" />
-                  
-              <TextView android:id="@+id/display_res" android:layout_width="match_parent" 
-                  android:layout_height="wrap_content" android:text="0" 
-                  android:contentDescription="परिणाम डिस्प्ले" android:textSize="48sp" />
-
-              <Button android:id="@+id/btn_1" android:layout_width="match_parent" 
-                  android:layout_height="wrap_content" android:text="1" 
-                  android:contentDescription="नंबर एक बटन" />
-
-              <Button android:id="@+id/btn_plus" android:layout_width="match_parent" 
-                  android:layout_height="wrap_content" android:text="+" 
-                  android:contentDescription="प्लस जोड़ें बटन" />
-          </LinearLayout>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.mohit.test">
+            <application android:label="MohitStrengthTest">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
           EOF
 
-          # 3. Java Logic (गणित की फाइल)
-          cat <<EOF > app/src/main/java/com/mohit/calculator/MainActivity.java
-          package com.mohit.calculator;
+          # 2. Java Code
+          cat << 'EOF' > app/src/main/java/com/mohit/test/MainActivity.java
+          package com.mohit.test;
           import android.os.Bundle;
-          import androidx.appcompat.app.AppCompatActivity;
-          public class MainActivity extends AppCompatActivity {
-              @Override protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  setContentView(R.layout.activity_main);
-              }
+          import android.app.Activity;
+          import android.widget.TextView;
+          public class MainActivity extends Activity {
+            protected void onCreate(Bundle s) {
+              super.onCreate(s);
+              TextView tv = new TextView(this);
+              tv.setText("AI and Mohit: Powering Sikar!");
+              setContentView(tv);
+            }
           }
           EOF
 
-      - name: Verify Setup
-        run: echo "सीकर कैलकुलेटर प्रोजेक्ट की फाइलें सफलतापूर्वक तैयार हैं!"
+          # 3. Build Configuration (Error Proof)
+          echo "include ':app'" > settings.gradle
+          echo "plugins { id 'com.android.application' version '8.1.0' apply false }" > build.gradle
+          cat << 'EOF' > app/build.gradle
+          plugins { id 'com.android.application' }
+          android { 
+            namespace 'com.mohit.test'
+            compileSdk 34
+            defaultConfig { applicationId 'com.mohit.test'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          EOF
+
+      - name: Execute Fast Build
+        run: |
+          gradle wrapper --gradle-version 8.0
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Deliver Result
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mohit-Test-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
